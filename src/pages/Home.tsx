@@ -1,46 +1,40 @@
-import { Helmet } from "react-helmet-async";
-import Navbar from "@/components/sections/Navbar";
+import { Link } from "wouter";
+import { Page } from "@/components/site/Page";
+import { Arrow } from "@/components/site/icons";
 import Hero from "@/components/sections/Hero";
-import Process from "@/components/sections/Process";
-import Features from "@/components/sections/Features";
-import Testimonials from "@/components/sections/Testimonials";
-import Footer from "@/components/sections/Footer";
+import ServiceStory from "@/components/sections/ServiceStory";
+import Clients from "@/components/sections/Clients";
+import ProcessBand from "@/components/sections/ProcessBand";
+import Closing from "@/components/sections/Closing";
 
 export default function Home() {
-
   return (
-     <>
-      {/* SEO META */}
-      <Helmet>
-        <title>
-          Craviont | Secure & Scalable Web Application Development Company
-        </title>
+    <Page
+      path="/"
+      title="Craviont | Technology Services: Web, Mobile, Odoo and Security"
+      description="Craviont is a technology services company. We design, build, secure and support web, mobile and Odoo systems for startups and growing businesses."
+    >
+      <Hero />
 
-        <meta
-          name="description"
-          content="Craviont is a software development company building secure, scalable web applications for startups and growing businesses."
-        />
+      <section id="services">
+        <div className="wrap services-head">
+          <h2 className="heading">Six services, one team</h2>
+          <p>Hire us for a single piece of work, or hand us the whole build.</p>
+        </div>
+        <ServiceStory />
+      </section>
 
-        <link rel="canonical" href="https://craviont.com/" />
-      </Helmet>
+      <section className="t-backend process" id="process">
+        <div className="wrap process-head">
+          <h2 className="heading">From a tangle of ideas to one clear line</h2>
+          <p>Every project runs through the same four stages, so you always know what comes next. <Link href="/process" className="link">See the full process<Arrow /></Link></p>
+        </div>
+        <ProcessBand />
+      </section>
 
-      {/* SEO H1 (important, can be hidden) */}
-      <h1 className="sr-only">
-        Secure & Scalable Web Application Development Company
-      </h1>
-      <main className="min-h-screen w-full bg-[#E0E0E0] text-[#212121] font-sans selection:bg-[#143109]/20 selection:text-[#143109] overflow-x-hidden">
-        <Navbar />
-        <Hero />
-        
-        <Process />
-  
-        <Features />
-        
-        <Testimonials />
-  
-        <Footer />
-  
-      </main>
-     </>
+      <Clients />
+
+      <Closing />
+    </Page>
   );
 }

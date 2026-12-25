@@ -1,30 +1,55 @@
-import { Helmet } from "react-helmet-async";
-import Navbar from "@/components/sections/Navbar";
-import Contact from "@/components/sections/Contact";
-import Footer from "@/components/sections/Footer";
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { Page } from "@/components/site/Page";
+import ContactForm from "@/components/sections/ContactForm";
+import Faq from "@/components/sections/Faq";
+import { contact } from "@/content/site";
+
+const nextSteps = [
+  { title: "We reply within 24 hours", text: "By email, at the address you give us." },
+  { title: "We have a free discovery call", text: "We talk through your goals and recommend an approach. We can sign an NDA first." },
+  { title: "We start in 3-5 business days", text: "Counted from when we agree on scope and timeline." },
+];
+
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard blocked: the address is still there to select */ }
+  };
+  return (
+    <button type="button" className="icon-btn" onClick={copy} aria-label={copied ? "Email address copied" : "Copy email address"}>
+      {copied ? <Check strokeWidth={1.8} /> : <Copy strokeWidth={1.6} />}
+    </button>
+  );
+}
 
 export default function ContactPage() {
   return (
-    <>
-      <Helmet>
-        <title>Contact Craviont | Get a Free Web Development Consultation</title>
-
-        <meta
-          name="description"
-          content="Contact Craviont to discuss your web application project. Get a free consultation with our engineering team."
-        />
-
-        <link rel="canonical" href="https://craviont.com/contact" />
-      </Helmet>
-
-      <h1 className="sr-only">Contact Craviont</h1>
-      <main className="min-h-screen w-full bg-[#E0E0E0] text-[#212121] font-sans selection:bg-[#143109]/20 selection:text-[#143109] overflow-x-hidden">
-        <Navbar />
-        <div className="pt-12 bg-white">
-          <Contact />
+    <Page
+      path="/contact"
+      title="Contact Craviont | Get a Free Consultation"
+      description="Tell Craviont what you need. Free discovery call, and a reply within 24 hours."
+    >
+      <section className="t-backend contact-hero">
+        <div className="wrap">
+          <h1 className="heading">Tell us what you need</h1>
+          <p className="mail"><a className="link" href={`mailto:${contact.email}`}>{contact.email}</a><CopyEmail /></p>
         </div>
-        <Footer />
-      </main>
-    </>
+      </section>
+      <section className="wrap contact">
+        <ContactForm />
+        <div>
+          <h2 className="title">What happens next</h2>
+          <ol className="next">
+            {nextSteps.map((n) => <li key={n.title}><strong>{n.title}</strong>{n.text}</li>)}
+          </ol>
+        </div>
+      </section>
+      <Faq />
+    </Page>
   );
 }
