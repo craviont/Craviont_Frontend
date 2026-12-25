@@ -2,70 +2,76 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b3a28" />
 
-    <!-- Primary SEO -->
-    <title>Craviont | Secure & Scalable Web Application Development Company</title>
+    <!-- Primary SEO. data-rh lets react-helmet-async replace these per page instead of duplicating them. -->
+    <title>Craviont | Technology Services: Web, Mobile, Odoo and Security</title>
     <meta
+      data-rh="true"
       name="description"
-      content="Craviont is a software development company building secure, scalable web applications for startups and growing businesses."
+      content="Craviont is a technology services company. We design, build, secure and support web, mobile and Odoo systems for startups and growing businesses."
     />
     <meta name="robots" content="index, follow" />
-
-    <!-- Canonical -->
-    <link rel="canonical" href="https://craviont.com/" />
+    <link data-rh="true" rel="canonical" href="https://craviont.com/" />
 
     <!-- Open Graph -->
+    <meta property="og:site_name" content="Craviont" />
+    <meta data-rh="true" property="og:title" content="Craviont | Technology Services: Web, Mobile, Odoo and Security" />
     <meta
-      property="og:title"
-      content="Craviont | Secure Web Application Development Company"
-    />
-    <meta
+      data-rh="true"
       property="og:description"
-      content="We design and build secure, scalable web applications for startups and growing businesses."
+      content="Craviont is a technology services company. We design, build, secure and support web, mobile and Odoo systems for startups and growing businesses."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://craviont.com/" />
+    <meta data-rh="true" property="og:url" content="https://craviont.com/" />
+    <meta property="og:image" content="https://craviont.com/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Craviont: we build the technology growing businesses run on" />
 
-    <!-- Twitter -->
+    <!-- Twitter: title, description and image fall back to the Open Graph tags -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Craviont | Secure Web Application Development Company"
-    />
-    <meta
-      name="twitter:description"
-      content="Secure and scalable web application development for startups and growing businesses."
-    />
+    <meta name="twitter:site" content="@cravionttech" />
 
     <!-- Icons -->
-    <link
-      rel="icon"
-      type="image/png"
-      href="./public/assets/favicon-dark.png"
-      media="(prefers-color-scheme: light)"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      href="./public/assets/favicon-light.png"
-      media="(prefers-color-scheme: dark)"
-    />
+    <link rel="icon" type="image/png" href="/assets/favicon-dark.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/assets/favicon-light.png" media="(prefers-color-scheme: dark)" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..600&display=swap"
       rel="stylesheet"
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "description": "Craviont is a technology services company. We design, build, secure and support web, mobile and Odoo systems for startups and growing businesses.",
+        "name": "Craviont",
+        "url": "https://craviont.com/",
+        "logo": "https://craviont.com/assets/logo-black.png",
+        "email": "cravionttech@gmail.com",
+        "sameAs": [
+          "https://x.com/cravionttech",
+          "https://www.linkedin.com/company/craviont/",
+          "https://github.com/craviont"
+        ]
+      }
+    </script>
   </head>
 
   <body>
     <div id="root"></div>
-    <script type="module" src="./src/main.tsx"></script>
+    <noscript>
+      <p style="padding: 2rem; font-family: sans-serif">
+        This site needs JavaScript. You can also reach Craviont at
+        <a href="mailto:cravionttech@gmail.com">cravionttech@gmail.com</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

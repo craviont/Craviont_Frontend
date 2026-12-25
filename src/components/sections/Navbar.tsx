@@ -1,138 +1,140 @@
-import { useState, useEffect } from "react";
-import { Link } from "wouter";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "wouter";
+import { contact, navLinks, practices } from "@/content/site";
+import { useFlood } from "@/lib/useFlood";
 import { cn } from "@/lib/utils";
-import { Logo } from "@/components/ui/Logo";
-import { useLocation } from "wouter";
+
+/** The header takes the colour of the section it starts on, then turns white once the page scrolls. */
+const startsOn = (path: string) => {
+  if (["/", "/process", "/contact"].includes(path)) return "backend";
+  if (path === "/about") return "full-stack";
+  return practices.find((p) => path === `/services/${p.slug}`)?.slug;
+};
+const DARK = ["backend", "full-stack", "odoo", "security"];
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [location] = useLocation();
+  const [menu, setMenu] = useState(false);
+  const [services, setServices] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const servicesButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const brand = useRef<HTMLImageElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const { behindButton, behindLandmark } = useFlood(menu, menuButton, sheet, brand);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      // Scrolled state for background change
-      setIsScrolled(currentScrollY > 20);
-      
-      // Hide on scroll down, show on scroll up
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
-      }
-      
-      setLastScrollY(currentScrollY);
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  useEffect(() => { setMenu(false); setServices(false); }, [location]);
+
+  useEffect(() => {
+    if (!menu && !services) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (services) servicesButton.current?.focus();
+      setMenu(false);
+      setServices(false);
     };
-    
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+    const onPress = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setServices(false);
+    };
+    const wide = matchMedia("(min-width: 960px)");
+    const onWide = () => setMenu(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    wide.addEventListener("change", onWide);
+    const root = document.documentElement;
+    if (menu) {
+      root.classList.add("menu-open");
+      // hold the page still; a scrollbar that takes up space stays, so nothing jumps sideways
+      root.classList.toggle("menu-lock", window.innerWidth === root.clientWidth);
+    }
+    const flood = sheet.current;
+    const onWheel = (e: WheelEvent) => {
+      const list = flood!.lastElementChild!;
+      if (menu && list.scrollHeight <= list.clientHeight) e.preventDefault();
+    };
+    flood?.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+      wide.removeEventListener("change", onWide);
+      root.classList.remove("menu-open", "menu-lock");
+      flood?.removeEventListener("wheel", onWheel);
+    };
+  }, [menu, services]);
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
-    { name: "Services", href: "/services" },
-  ];
+  const current = (href: string) => (location === href ? "page" : undefined);
+  /** A link in the flooded menu: the wave flows back once the new page is there, or at once if we are on it. */
+  const leave = (href: string) => { if (href === location) setMenu(false); };
+  const close = () => { setMenu(false); setServices(false); };
 
-  const handleMobileLinkClick = (href: string) => {
-    setMobileMenuOpen(false);
-  };
+  const start = startsOn(location);
+  const ground = start && !scrolled && !services ? start : "paper";
 
   return (
-    <nav
-      className={cn(
-        "fixed top-0 left-0 right-0 transition-all duration-500 ease-in-out px-4 md:px-6 py-4",
-        isScrolled
-          ? "bg-white/90 backdrop-blur-md shadow-sm py-3"
-          : "bg-transparent",
-        isVisible ? "translate-y-0" : "-translate-y-full",
-        // Increase z-index to be above normal content but below the modal's backdrop if needed
-        // Actually, the user wants the navbar to BLUR when modal is open.
-        // We can detect modal state if we had a global store, but for now let's ensure it's below the modal's backdrop z-index.
-        "z-[60]" 
-      )}
-    >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link href="/">
-            <a className="cursor-pointer block hover:opacity-80 transition-opacity">
-              <Logo className="h-6 md:h-7 w-auto" theme="light" />
-            </a>
-          </Link>
-        </div>
+    <header className={cn("header", `t-${ground}`, (scrolled || services) && "lined")} ref={header}>
+      <div className="wrap header-row">
+        <Link href="/" className="brand" aria-label="Craviont, home" onClick={close}>
+          <img ref={brand} src={behindLandmark || DARK.includes(ground) ? "/assets/logo-white.png" : "/assets/logo-black.png"} alt="" width={730} height={105} />
+        </Link>
+        <nav className="nav" aria-label="Main">
+          <button
+            type="button"
+            ref={servicesButton}
+            className={cn("nav-link", location.startsWith("/services") && "active")}
+            aria-expanded={services}
+            aria-controls="services-panel"
+            onClick={() => setServices(!services)}
+          >
+            Services<i aria-hidden="true" />
+          </button>
+          {navLinks.map((l) => (
+            <Link key={l.href} href={l.href} className="nav-link" aria-current={current(l.href)} onClick={close}>{l.name}</Link>
+          ))}
+          <Link href="/contact" className="nav-link nav-cta" aria-current={current("/contact")} onClick={close}>Contact us</Link>
+        </nav>
+        <button type="button" className={cn("menu-btn", behindButton && "on-green")} ref={menuButton} aria-expanded={menu} aria-controls="menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)}>
+          <span /><span />
+        </button>
+      </div>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link key={link.name} href={link.href}>
-              <a 
-                className={cn(
-                  "text-sm font-medium transition-colors cursor-pointer relative",
-                  location === link.href 
-                    ? "text-[#143109] font-bold" 
-                    : "text-foreground/80 hover:text-primary"
-                )}
-              >
-                {link.name}
-                {location === link.href && (
-                  <span className="absolute -bottom-1 left-0 w-full h-0.5 bg-[#143109] rounded-full" />
-                )}
-              </a>
+      <div id="services-panel" className={cn("panel", services && "open")} inert={!services}>
+        <div className="wrap panel-grid">
+          {practices.map((p) => (
+            <Link key={p.slug} href={`/services/${p.slug}`} aria-current={current(`/services/${p.slug}`)} onClick={close}>
+              <strong>{p.short}</strong>
+              <span>{p.summary}</span>
             </Link>
           ))}
-          
-          <Link href="/contact">
-            <a className="cursor-pointer">
-              <Button className="bg-[#143109] hover:bg-[#143109]/90 text-white rounded-full px-8 h-12 text-sm font-bold shadow-xl shadow-[#143109]/20 transition-all duration-300 hover:scale-105 active:scale-95 group overflow-hidden relative cursor-pointer">
-                <span className="relative z-10 transition-transform duration-300 group-hover:-translate-y-12 block">Get Started</span>
-                <span className="absolute inset-0 flex items-center justify-center transition-transform duration-300 translate-y-12 group-hover:translate-y-0 text-white">Let's Go</span>
-              </Button>
-            </a>
+          <Link href="/services" aria-current={current("/services")} onClick={close}>
+            <strong>All services</strong>
+            <span>See everything we do on one page.</span>
           </Link>
-        </div>
-
-        {/* Mobile Menu Toggle */}
-        <div className="flex items-center gap-4 md:hidden">
-          <button
-            className="text-foreground"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X /> : <Menu />}
-          </button>
         </div>
       </div>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="absolute top-full left-0 right-0 bg-white border-b shadow-xl p-4 md:hidden flex flex-col gap-4 animate-in slide-in-from-top-5">
-            {navLinks.map((link) => (
-              <Link key={link.name} href={link.href}>
-                <a
-                  className={cn(
-                    "text-base font-medium py-2 border-b border-gray-100",
-                    location === link.href ? "text-[#143109] font-bold" : "text-foreground"
-                  )}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.name}
-                </a>
-              </Link>
+      <div className="flood" ref={sheet} inert={!menu}>
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
+        <nav id="menu" className={cn("menu t-backend", menu && "open")} aria-label="Mobile">
+          <Link href="/services" aria-current={current("/services")} onClick={() => leave("/services")}>Services</Link>
+          <ul>
+            {practices.map((p) => (
+              <li key={p.slug}><Link href={`/services/${p.slug}`} aria-current={current(`/services/${p.slug}`)} onClick={() => leave(`/services/${p.slug}`)}>{p.short}</Link></li>
             ))}
-          <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
-            <a>
-              <Button className="w-full bg-[#143109] text-white rounded-full h-12">
-                Get Started
-              </Button>
-            </a>
-          </Link>
-        </div>
-      )}
-    </nav>
+          </ul>
+          {navLinks.map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} onClick={() => leave(l.href)}>{l.name}</Link>)}
+          <Link href="/contact" aria-current={current("/contact")} onClick={() => leave("/contact")}>Contact us</Link>
+          <a className="menu-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+        </nav>
+      </div>
+    </header>
   );
 }
